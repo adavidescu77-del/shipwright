@@ -20,7 +20,7 @@ First public release as **Shipwright** (renamed from the internal Project Planne
   its flags and effects.
 - `--version` flag.
 - 236 built-in self-test checks (`python -S scripts/engine.py selftest`).
-- GitHub Actions CI across Linux, macOS and Windows, Python 3.8–3.13.
+- GitHub Actions CI across Linux, macOS and Windows, Python 3.10–3.13.
 - README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY and MIT license.
 
 [1.0.0]: https://github.com/adavidescu77-del/shipwright/releases/tag/v1.0.0

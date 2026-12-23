@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/adavidescu77-del/shipwright/actions/workflows/ci.yml/badge.svg)](https://github.com/adavidescu77-del/shipwright/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
 Landing page: **https://adavidescu77-del.github.io/shipwright/**
 
@@ -56,7 +56,7 @@ is written to `SHARED.md` with a `why:` line and read from disk.
 
 ## Quick start
 
-**Requirements:** Python 3.8+ (standard library only, no `pip install`).
+**Requirements:** Python 3.10+ (standard library only, no `pip install`).
 
 **1. Install** — copy this folder into your host's skills directory:
 
@@ -195,7 +195,7 @@ scripts/engine.py   deterministic state machine + built-in self-test
 templates/          decision request template
 ```
 
-CI runs the self-test on Linux, macOS and Windows across Python 3.8–3.13.
+CI runs the self-test on Linux, macOS and Windows across Python 3.10–3.13.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the change checklist.
 
 ## Contributing

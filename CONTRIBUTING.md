@@ -13,7 +13,7 @@ Thanks for taking the time to contribute.
 
 ## Development setup
 
-No dependencies. You need Python 3.8+.
+No dependencies. You need Python 3.10+.
 
 ```bash
 git clone https://github.com/adavidescu77-del/shipwright.git
