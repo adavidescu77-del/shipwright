@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `v*` tag.
 - `Makefile` (`test`, `package`, `check`), `AGENTS.md`, `ROADMAP.md`.
 - Social preview card in `docs/assets/`.
+- Animated terminal demo in the README (`docs/assets/demo.gif`).
 
 ## [1.0.0] - 2026-12-23
 

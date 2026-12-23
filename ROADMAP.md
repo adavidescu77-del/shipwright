@@ -18,7 +18,6 @@ what may come next — not a promise.
 - Split the self-test out of `engine.py` into `tests/`.
 - More worked examples: the UI track (B), the demo loop, `next-version`.
 - Optional `install.sh` / `install.ps1` helpers.
-- A recorded demo (asciinema / GIF) in the README.
 
 ## Non-goals
 

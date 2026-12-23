@@ -24,6 +24,11 @@ owns phase state and gates; the AI writes the markdown artifacts. The engine
 refuses to advance a track while a gate is unmet, so the process is enforced,
 not just suggested.
 
+![Shipwright engine demo: commands, status and selftest in a terminal](docs/assets/demo.gif)
+
+`commands` prints the full command list, `status` prints the next step for each
+track, `selftest` runs the 236 built-in checks.
+
 ## How it works
 
 ```mermaid
