@@ -1,0 +1,31 @@
+name: Bug report
+description: Something in the engine, the skill instructions or the docs does not work as described.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you run, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and output
+      description: Paste the exact command and its output.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Shipwright version
+      description: Output of `python -S scripts/engine.py --version`.
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host and OS
+      placeholder: WorkBuddy on Windows 11, OpenCode on macOS, ...
