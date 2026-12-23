@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.py text eol=lf
+*.skill binary
+*.png binary
+*.jpg binary
+*.gif binary
