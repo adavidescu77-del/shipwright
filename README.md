@@ -195,7 +195,7 @@ scripts/engine.py   deterministic state machine + built-in self-test
 templates/          decision request template
 ```
 
-CI runs the self-test on Linux, macOS and Windows across Python 3.10–3.13.
+CI runs the self-test on Linux and Windows across Python 3.10–3.13.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the change checklist.
 
 ## Contributing
