@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shipwright social preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    position: relative;
+    background-color: #0a2036;
+    background-image:
+      radial-gradient(760px 420px at 82% 12%, rgba(125, 183, 224, .16), transparent 65%),
+      linear-gradient(rgba(125, 183, 224, .055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(125, 183, 224, .055) 1px, transparent 1px);
+    background-size: auto, 48px 48px, 48px 48px;
+    color: #eaf2f7;
+    font-family: "Barlow", sans-serif;
+  }
+  .copy { position: absolute; left: 78px; top: 118px; width: 640px; }
+  .bar { width: 64px; height: 4px; background: #ff6b3d; margin-bottom: 30px; }
+  h1 {
+    margin: 0;
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-weight: 700; font-size: 152px; line-height: .9; letter-spacing: .004em;
+  }
+  .tag { margin: 24px 0 0; font-size: 35px; line-height: 1.25; font-weight: 500; color: #cbdde9; letter-spacing: .005em; }
+  .meta { margin-top: 44px; font-family: "IBM Plex Mono", monospace; font-size: 19px; color: #9fb7ca; line-height: 1.8; }
+  .meta b { color: #ff6b3d; font-weight: 500; }
+  svg.hull { position: absolute; right: 34px; top: 86px; width: 560px; height: auto; }
+  .hull text { font-family: "IBM Plex Mono", monospace; fill: #9fb7ca; font-size: 10px; }
+  .hull .s-num { fill: #ff6b3d; font-size: 10px; }
+  .hull .s-name { font-family: "Barlow Condensed", sans-serif; font-size: 19px; font-weight: 600; fill: #eaf2f7; letter-spacing: .015em; }
+  .hull .s-track { font-size: 10px; fill: #7db7e0; letter-spacing: .12em; }
+  .hull .s-gate { fill: #ff6b3d; font-size: 10px; }
+  .hull .draw { fill: none; stroke: #7db7e0; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .hull .rib { stroke-width: 1.2; stroke-opacity: .8; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="bar"></div>
+    <h1>Shipwright</h1>
+    <p class="tag">From rough idea to first working version.</p>
+    <div class="meta">Agent skill for WorkBuddy and OpenCode<br><b>github.com/adavidescu77-del/shipwright</b></div>
+  </div>
+
+  <svg class="hull" viewBox="0 0 640 470" aria-hidden="true">
+    <defs>
+      <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M32 0H0V32" fill="none" stroke="#7db7e0" stroke-opacity=".09" stroke-width="1"/>
+      </pattern>
+      <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#ff6b3d"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="640" height="470" fill="url(#grid)"/>
+    <line x1="24" y1="300" x2="616" y2="300" stroke="#7db7e0" stroke-opacity=".32" stroke-dasharray="4 6"/>
+    <text x="616" y="291" text-anchor="end">waterline</text>
+    <line x1="24" y1="380" x2="616" y2="380" stroke="#7db7e0" stroke-opacity=".18" stroke-dasharray="2 6"/>
+
+    <path class="draw" d="M 72 172 C 110 162, 160 158, 220 158 L 468 158 C 520 158, 556 148, 584 120"/>
+    <path class="draw" d="M 584 120 C 604 176, 596 262, 560 326 C 540 362, 520 380, 496 380"/>
+    <path class="draw" d="M 496 380 L 140 380"/>
+    <path class="draw" d="M 140 380 C 104 378, 80 322, 72 250 L 72 172"/>
+
+    <path class="draw rib" d="M 128 163 C 134 230, 134 315, 128 380"/>
+    <path class="draw rib" d="M 220 158 C 226 226, 226 315, 220 380"/>
+    <path class="draw rib" d="M 312 158 C 318 226, 318 315, 312 380"/>
+    <path class="draw rib" d="M 404 158 C 410 226, 410 315, 404 380"/>
+    <path class="draw rib" d="M 496 153 C 502 222, 502 315, 496 380"/>
+
+    <text x="128" y="104" text-anchor="middle" class="s-num">01</text>
+    <text x="128" y="126" text-anchor="middle" class="s-name">Intake</text>
+    <text x="220" y="104" text-anchor="middle" class="s-num">02</text>
+    <text x="220" y="126" text-anchor="middle" class="s-name">Discovery</text>
+    <text x="312" y="104" text-anchor="middle" class="s-num">03</text>
+    <text x="312" y="126" text-anchor="middle" class="s-name">Scrutiny</text>
+    <text x="404" y="104" text-anchor="middle" class="s-num">04</text>
+    <text x="404" y="126" text-anchor="middle" class="s-name">Build</text>
+    <text x="496" y="104" text-anchor="middle" class="s-num">05</text>
+    <text x="496" y="126" text-anchor="middle" class="s-name">Launch</text>
+
+    <text transform="translate(42 240) rotate(-90)" text-anchor="middle" class="s-track">FRONT TRACK</text>
+    <text transform="translate(42 332) rotate(-90)" text-anchor="middle" class="s-track">BACK TRACK</text>
+
+    <line x1="358" y1="144" x2="358" y2="394" stroke="#ff6b3d" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <circle cx="358" cy="158" r="3.4" fill="#ff6b3d"/>
+    <circle cx="358" cy="380" r="3.4" fill="#ff6b3d"/>
+    <text x="358" y="416" text-anchor="middle" class="s-gate">sign-off</text>
+
+    <g stroke="#ff6b3d" stroke-width="2">
+      <line x1="414" y1="372" x2="414" y2="388"/>
+      <line x1="432" y1="372" x2="432" y2="388"/>
+      <line x1="450" y1="372" x2="450" y2="388"/>
+      <line x1="468" y1="372" x2="468" y2="388"/>
+      <line x1="486" y1="372" x2="486" y2="388"/>
+    </g>
+    <text x="450" y="416" text-anchor="middle" class="s-gate">tier gates</text>
+
+    <path d="M 596 108 L 620 82" stroke="#ff6b3d" stroke-width="1.9" fill="none" marker-end="url(#arr)"/>
+  </svg>
+</body>
+</html>
