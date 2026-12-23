@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `examples/quickstart/` — a real project folder produced by the engine after
+  the first ten minutes with chat A.
+- `docs/ARCHITECTURE.md` and `docs/COMMANDS.md`.
+- `scripts/build.py`: deterministic `.skill` package builder that verifies the
+  extracted copy with the self-test; `shipwright-1.0.0.skill` is attached to
+  the v1.0.0 release.
+- Release workflow that builds and attaches the `.skill` package on every
+  `v*` tag.
+- `Makefile` (`test`, `package`, `check`), `AGENTS.md`, `ROADMAP.md`.
+- Social preview card in `docs/assets/`.
+
 ## [1.0.0] - 2026-12-23
 
 First public release as **Shipwright** (renamed from the internal Project Planner v12.5).

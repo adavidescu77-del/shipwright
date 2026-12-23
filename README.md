@@ -80,6 +80,10 @@ git clone https://github.com/adavidescu77-del/shipwright.git
 Copy-Item -Recurse shipwright "$env:USERPROFILE\.workbuddy-ai\skills\shipwright"
 ```
 
+Prefer a file? Download `shipwright-1.0.0.skill` from
+[Releases](https://github.com/adavidescu77-del/shipwright/releases/latest) and
+unzip it as `~/.workbuddy-ai/skills/shipwright/` (or the OpenCode equivalent).
+
 **2. Use it** — open a chat and describe the project you want to build. The
 skill triggers on project ideas, plans, specs, roadmaps and existing plans.
 Or drive the engine yourself from the skill folder:
@@ -92,7 +96,8 @@ python -S scripts/engine.py commands
 
 `status` prints the phase of each track and the exact next step. `commands`
 prints the complete, pre-established list of all 33 engine commands with their
-flags and effects.
+flags and effects. A real project folder after the first ten minutes with chat A
+lives in [examples/quickstart](examples/quickstart/).
 
 ## Command surface
 
@@ -184,6 +189,8 @@ After the first version the same folder can hold `DEMO-LOG.md`, `DEMO-REVIEW.md`
 python -S scripts/engine.py selftest     # 236 built-in checks
 python -S scripts/engine.py commands     # full command list
 python -S scripts/engine.py --version    # shipwright 1.0.0
+python scripts/build.py                  # dist/shipwright-1.0.0.skill (self-verifying)
+make test package check                  # or use the Makefile targets
 ```
 
 Repository layout:
@@ -192,11 +199,18 @@ Repository layout:
 SKILL.md            entry point loaded by the host
 references/         phase guides and artifact formats (loaded on demand)
 scripts/engine.py   deterministic state machine + built-in self-test
+scripts/build.py    deterministic .skill package builder
 templates/          decision request template
+examples/           real project folders produced by the engine
+docs/               architecture guide, command reference, landing page
 ```
 
-CI runs the self-test on Linux and Windows across Python 3.10–3.13.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the change checklist.
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the state machine, gates
+and evidence model, and [docs/COMMANDS.md](docs/COMMANDS.md) for the command
+reference. CI runs the self-test on Linux and Windows across Python 3.10–3.13;
+tagged releases build and attach the `.skill` package automatically. See
+[CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for the change
+checklist.
 
 ## Contributing
 
