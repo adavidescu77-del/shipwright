@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipwright — from rough idea to first working version</title>
+<meta name="description" content="Shipwright is an agent skill that turns an AI chat into a small studio: three bounded chats, one shared project folder, and an engine that refuses to skip a gate. For WorkBuddy and OpenCode.">
+<meta name="theme-color" content="#0a2036">
+<meta property="og:title" content="Shipwright — from rough idea to first working version">
+<meta property="og:description" content="An AI project workflow with bounded chats, enforced gates and test-first builds. Agent skill for WorkBuddy and OpenCode.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adavidescu77-del.github.io/shipwright/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a2036;
+    --ink-2: #0f2c48;
+    --ink-3: #143a5c;
+    --chalk: #eaf2f7;
+    --chalk-dim: #cbdde9;
+    --muted: #9fb7ca;
+    --line: #27506f;
+    --line-soft: rgba(125, 183, 224, .18);
+    --blue: #7db7e0;
+    --signal: #ff6b3d;
+    --signal-ink: #1c0a03;
+    --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+    --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --max: 1140px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background-color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    color: var(--chalk);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    background-color: var(--ink);
+    background-image:
+      radial-gradient(1100px 560px at 88% -8%, rgba(125, 183, 224, .11), transparent 62%),
+      linear-gradient(rgba(125, 183, 224, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(125, 183, 224, .045) 1px, transparent 1px);
+    background-size: auto, 48px 48px, 48px 48px;
+    background-attachment: fixed;
+  }
+
+  ::selection { background: var(--signal); color: var(--signal-ink); }
+
+  a { color: var(--chalk); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: #fff; }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- header ---------- */
+  .site-head {
+    position: sticky; top: 0; z-index: 30;
+    border-bottom: 1px solid var(--line);
+    background: rgba(10, 32, 54, .86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .site-head .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 62px; gap: 24px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--display); font-weight: 700; font-size: 1.42rem;
+    letter-spacing: .02em; text-decoration: none; color: var(--chalk);
+    white-space: nowrap;
+  }
+  .brand svg { width: 26px; height: 18px; flex: none; }
+  .nav { display: flex; align-items: center; gap: 26px; }
+  .nav a {
+    color: var(--muted); text-decoration: none; font-size: .95rem; font-weight: 500;
+    transition: color .15s ease;
+  }
+  .nav a:hover { color: var(--chalk); }
+  .nav a.gh {
+    border: 1px solid var(--line); padding: 5px 13px; border-radius: 2px;
+    color: var(--chalk); font-family: var(--mono); font-size: .8rem; font-weight: 500;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .nav a.gh:hover { border-color: var(--blue); background: rgba(125, 183, 224, .08); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 84px 0 64px; }
+  .hero .wrap {
+    display: grid; grid-template-columns: 1.04fr .96fr;
+    gap: 44px; align-items: center;
+  }
+  .hero-copy { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(3.1rem, 6.9vw, 5.7rem);
+    line-height: .96; letter-spacing: .002em;
+    max-width: 14ch;
+  }
+  .hero .lead {
+    margin: 22px 0 0; color: var(--muted);
+    font-size: 1.18rem; line-height: 1.58; max-width: 47ch;
+  }
+  .hero .lead strong { color: var(--chalk-dim); font-weight: 500; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--body); font-weight: 600; font-size: 1rem;
+    padding: 12px 22px; border-radius: 2px; text-decoration: none;
+    border: 1px solid transparent; cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .btn-primary { background: var(--signal); color: var(--signal-ink); }
+  .btn-primary:hover { background: #ff8158; color: var(--signal-ink); }
+  .btn-ghost { border-color: var(--line); color: var(--chalk); }
+  .btn-ghost:hover { border-color: var(--blue); color: #fff; }
+
+  .facts {
+    list-style: none; margin: 26px 0 0; padding: 0;
+    display: flex; flex-wrap: wrap; gap: 10px 24px;
+    color: var(--muted); font-size: .88rem;
+  }
+  .facts li { display: inline-flex; align-items: center; gap: 9px; }
+  .facts li::before {
+    content: ""; width: 5px; height: 5px; flex: none;
+    border: 1px solid var(--signal); transform: rotate(45deg);
+  }
+
+  .hull-wrap { position: relative; }
+  .hull { display: block; width: 100%; height: auto; overflow: visible; }
+  .hull text { font-family: var(--mono); fill: var(--muted); font-size: 10px; letter-spacing: .02em; }
+  .hull .s-num { fill: var(--signal); font-size: 10px; }
+  .hull .s-name { font-family: var(--display); font-size: 19px; font-weight: 600; fill: var(--chalk); letter-spacing: .015em; }
+  .hull .s-track { font-size: 10px; fill: var(--blue); letter-spacing: .12em; }
+  .hull .s-gate { fill: var(--signal); font-size: 10px; }
+  .hull .draw {
+    fill: none; stroke: var(--blue); stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round;
+    pathLength: 1; stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: draw 1.35s cubic-bezier(.45, 0, .2, 1) forwards;
+  }
+  .hull .rib { stroke-width: 1.1; stroke-opacity: .8; }
+  .hull .fade { opacity: 0; animation: fade .55s ease forwards; }
+  .hull .gate-line { stroke: var(--signal); stroke-width: 1.4; stroke-dasharray: 3 5; opacity: 0; animation: fade .6s ease 1.25s forwards; }
+  .hull .tick { stroke: var(--signal); stroke-width: 2; opacity: 0; animation: fade .5s ease 1.4s forwards; }
+
+  /* ---------- sections ---------- */
+  .section { padding: 82px 0; border-top: 1px solid var(--line); }
+  .section h2 {
+    margin: 0; font-family: var(--display); font-weight: 600;
+    font-size: clamp(2.15rem, 4.2vw, 3.05rem); line-height: 1.02; letter-spacing: .004em;
+  }
+  .section .lead {
+    margin: 14px 0 0; color: var(--muted); font-size: 1.08rem;
+    line-height: 1.62; max-width: 64ch;
+  }
+
+  /* why */
+  .contrast {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 40px;
+  }
+  .contrast h3 {
+    margin: 0 0 10px; font-family: var(--display); font-weight: 600;
+    font-size: 1.42rem; letter-spacing: .01em;
+  }
+  .contrast p { margin: 0; font-size: 1.02rem; line-height: 1.65; }
+  .col-usual { border-left: 2px solid var(--line); padding-left: 24px; color: var(--muted); }
+  .col-usual h3 { color: var(--muted); }
+  .col-ship { border-left: 2px solid var(--signal); padding-left: 24px; color: var(--chalk-dim); }
+  .col-ship h3 { color: var(--chalk); }
+
+  /* stations */
+  .stations { margin-top: 42px; border-top: 1px solid var(--line); }
+  .station {
+    display: grid; grid-template-columns: 58px 210px 1fr; gap: 22px;
+    align-items: baseline; padding: 24px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .station .num { font-family: var(--mono); font-size: .82rem; color: var(--signal); letter-spacing: .04em; }
+  .station h3 {
+    margin: 0; font-family: var(--display); font-weight: 600;
+    font-size: 1.72rem; line-height: 1.05; letter-spacing: .01em;
+  }
+  .station p { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.62; max-width: 64ch; }
+  .station code, .section .lead code, .contrast code, .limits code, .crew code, .install-note code {
+    font-family: var(--mono); font-size: .86em; color: var(--chalk-dim);
+    background: rgba(125, 183, 224, .1); padding: 1px 5px; border-radius: 2px;
+  }
+
+  /* tables */
+  .table-scroll { overflow-x: auto; margin-top: 34px; }
+  table.spec { width: 100%; border-collapse: collapse; min-width: 660px; }
+  table.spec th {
+    text-align: left; font-weight: 500; font-size: .82rem; color: var(--muted);
+    padding: 0 18px 10px 0; border-bottom: 1px solid var(--line);
+    letter-spacing: .02em;
+  }
+  table.spec td {
+    padding: 17px 18px 17px 0; border-bottom: 1px solid var(--line-soft);
+    vertical-align: top; font-size: .98rem; line-height: 1.55; color: var(--muted);
+  }
+  table.spec td:first-child { color: var(--chalk); }
+  table.spec .role { font-family: var(--display); font-weight: 600; font-size: 1.32rem; letter-spacing: .01em; line-height: 1.1; }
+  table.spec .role small { display: block; font-family: var(--mono); font-weight: 400; font-size: .72rem; color: var(--muted); letter-spacing: .02em; margin-top: 3px; }
+  table.spec .gate { font-family: var(--mono); font-size: .84rem; color: var(--chalk); white-space: nowrap; }
+  table.spec .gate::before { content: ""; display: inline-block; width: 6px; height: 6px; border: 1px solid var(--signal); transform: rotate(45deg); margin-right: 9px; vertical-align: 1px; }
+  .table-note { margin: 14px 0 0; color: var(--muted); font-size: .9rem; }
+
+  /* terminal panels */
+  .term {
+    margin-top: 34px; border: 1px solid var(--line); border-radius: 3px;
+    background: #071a2b; overflow: hidden;
+    box-shadow: 0 26px 60px -34px rgba(0, 0, 0, .65);
+  }
+  .term-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 8px 12px 8px 10px; background: var(--ink-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    appearance: none; background: transparent; border: 0; cursor: pointer;
+    font-family: var(--mono); font-size: .8rem; color: var(--muted);
+    padding: 6px 10px; border-radius: 2px;
+    box-shadow: inset 0 -2px 0 transparent;
+    transition: color .15s ease, box-shadow .15s ease;
+  }
+  .tab:hover { color: var(--chalk); }
+  .tab[aria-selected="true"] { color: var(--chalk); box-shadow: inset 0 -2px 0 var(--signal); }
+  .copy {
+    appearance: none; background: transparent; border: 1px solid var(--line); cursor: pointer;
+    font-family: var(--mono); font-size: .74rem; color: var(--muted);
+    padding: 5px 10px; border-radius: 2px; white-space: nowrap;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .copy:hover { color: var(--chalk); border-color: var(--blue); }
+  .copy.copied { color: var(--signal); border-color: var(--signal); }
+  .term pre, .codeblock pre {
+    margin: 0; padding: 20px 18px; overflow-x: auto;
+    font-family: var(--mono); font-size: .84rem; line-height: 1.72;
+    color: #cfe0ec; tab-size: 2;
+  }
+  .term pre[hidden] { display: none; }
+  .term .p { color: var(--blue); user-select: none; }
+  .term .c { color: var(--chalk); font-weight: 500; }
+  .term .f { color: var(--blue); }
+  .term .d { color: var(--muted); }
+  .term .o { color: var(--signal); }
+  .term .t { color: var(--chalk); font-weight: 500; }
+
+  /* install */
+  .install-grid { display: grid; grid-template-columns: 1fr; gap: 26px; margin-top: 34px; }
+  .codeblock {
+    border: 1px solid var(--line); border-radius: 3px; background: #071a2b; overflow: hidden;
+  }
+  .codeblock pre { padding: 16px 18px; }
+  .install-note { margin: 0; padding: 11px 16px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: .88rem; background: rgba(15, 44, 72, .5); }
+  .install-more { margin-top: 28px; }
+  .install-more h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 600; font-size: 1.4rem; }
+  .install-more p { margin: 0 0 12px; color: var(--muted); font-size: .96rem; }
+
+  /* limits */
+  .limits ul { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 40px; }
+  .limits li { position: relative; padding-left: 22px; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+  .limits li::before { content: ""; position: absolute; left: 0; top: .62em; width: 10px; height: 1px; background: var(--signal); }
+
+  /* footer */
+  .site-foot { border-top: 1px solid var(--line); padding: 34px 0 46px; color: var(--muted); font-size: .9rem; }
+  .site-foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; }
+  .site-foot .f-brand { font-family: var(--display); font-weight: 600; font-size: 1.3rem; color: var(--chalk); letter-spacing: .02em; margin-right: 10px; }
+  .site-foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .site-foot a { color: var(--muted); text-decoration: none; }
+  .site-foot a:hover { color: var(--chalk); }
+
+  /* ---------- motion ---------- */
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-copy, .hull .draw, .hull .fade, .hull .gate-line, .hull .tick { animation: none !important; opacity: 1 !important; }
+    .hull .draw { stroke-dashoffset: 0 !important; }
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 980px) {
+    .hero { padding: 60px 0 48px; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 36px; }
+    .hero h1 { max-width: 16ch; }
+    .hull-wrap { max-width: 640px; }
+    .contrast { grid-template-columns: 1fr; gap: 28px; }
+    .station { grid-template-columns: 44px 1fr; gap: 8px 16px; }
+    .station p { grid-column: 2; }
+    .limits ul { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .nav a:not(.gh) { display: none; }
+    .wrap { padding: 0 20px; }
+    .section { padding: 64px 0; }
+    .hero { padding: 48px 0 40px; }
+    .hero .lead { font-size: 1.08rem; }
+    .term pre, .codeblock pre { font-size: .78rem; padding: 16px 14px; }
+  }
+  @media (max-width: 480px) {
+    .facts { gap: 8px 16px; font-size: .84rem; }
+    .btn { width: 100%; }
+    .station h3 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Shipwright home">
+      <svg viewBox="0 0 52 34" aria-hidden="true" fill="none" stroke="#ff6b3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 14 C 10 12, 16 11, 22 11 L 36 11 C 42 11, 46 9, 49 5"/>
+        <path d="M49 5 C 51 12, 50 22, 44 28 C 41 31, 38 32, 34 32"/>
+        <path d="M34 32 L 12 32"/>
+        <path d="M12 32 C 7 31, 4 25, 4 14"/>
+      </svg>
+      Shipwright
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#why">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#commands">Commands</a>
+      <a href="#gates">Gates</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/adavidescu77-del/shipwright">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1>From rough idea to first working version.</h1>
+        <p class="lead">Shipwright turns one long AI chat into a small studio: <strong>three bounded chats</strong> share a project folder on disk, and a deterministic engine <strong>refuses to skip a gate</strong>. You approve every narrowing step.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#install">Install the skill</a>
+          <a class="btn btn-ghost" href="https://github.com/adavidescu77-del/shipwright">Read the source on GitHub</a>
+        </div>
+        <ul class="facts">
+          <li>Python 3.8 or newer</li>
+          <li>No dependencies</li>
+          <li>236 self-test checks</li>
+          <li>MIT license</li>
+        </ul>
+      </div>
+
+      <figure class="hull-wrap" style="margin:0">
+        <svg class="hull" viewBox="0 0 640 470" role="img" aria-labelledby="hullTitle hullDesc">
+          <title id="hullTitle">Lines plan of the Shipwright workflow</title>
+          <desc id="hullDesc">A ship hull profile with five stations: Intake, Discovery, Scrutiny, Build and Launch. The deck is the front track, the keel is the back track. An orange sign-off line sits before Build, with five tier gates along the keel.</desc>
+          <defs>
+            <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M32 0H0V32" fill="none" stroke="#7db7e0" stroke-opacity=".09" stroke-width="1"/>
+            </pattern>
+            <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#ff6b3d"/>
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="640" height="470" fill="url(#grid)"/>
+
+          <!-- drafting reference lines -->
+          <line x1="24" y1="300" x2="616" y2="300" stroke="#7db7e0" stroke-opacity=".32" stroke-dasharray="4 6"/>
+          <text x="616" y="291" text-anchor="end" class="fade" style="animation-delay:1.35s">waterline</text>
+          <line x1="24" y1="380" x2="616" y2="380" stroke="#7db7e0" stroke-opacity=".18" stroke-dasharray="2 6"/>
+
+          <!-- hull profile: deck (front track) + stem + keel (back track) + stern -->
+          <path class="draw" style="animation-delay:.1s" d="M 72 172 C 110 162, 160 158, 220 158 L 468 158 C 520 158, 556 148, 584 120"/>
+          <path class="draw" style="animation-delay:.55s" d="M 584 120 C 604 176, 596 262, 560 326 C 540 362, 520 380, 496 380"/>
+          <path class="draw" style="animation-delay:.8s" d="M 496 380 L 140 380"/>
+          <path class="draw" style="animation-delay:.95s" d="M 140 380 C 104 378, 80 322, 72 250 L 72 172"/>
+
+          <!-- station ribs -->
+          <path class="draw rib" style="animation-delay:1.05s" d="M 128 163 C 134 230, 134 315, 128 380"/>
+          <path class="draw rib" style="animation-delay:1.12s" d="M 220 158 C 226 226, 226 315, 220 380"/>
+          <path class="draw rib" style="animation-delay:1.19s" d="M 312 158 C 318 226, 318 315, 312 380"/>
+          <path class="draw rib" style="animation-delay:1.26s" d="M 404 158 C 410 226, 410 315, 404 380"/>
+          <path class="draw rib" style="animation-delay:1.33s" d="M 496 153 C 502 222, 502 315, 496 380"/>
+
+          <!-- station labels -->
+          <g class="fade" style="animation-delay:1.3s">
+            <text x="128" y="104" text-anchor="middle" class="s-num">01</text>
+            <text x="128" y="126" text-anchor="middle" class="s-name">Intake</text>
+            <text x="220" y="104" text-anchor="middle" class="s-num">02</text>
+            <text x="220" y="126" text-anchor="middle" class="s-name">Discovery</text>
+            <text x="312" y="104" text-anchor="middle" class="s-num">03</text>
+            <text x="312" y="126" text-anchor="middle" class="s-name">Scrutiny</text>
+            <text x="404" y="104" text-anchor="middle" class="s-num">04</text>
+            <text x="404" y="126" text-anchor="middle" class="s-name">Build</text>
+            <text x="496" y="104" text-anchor="middle" class="s-num">05</text>
+            <text x="496" y="126" text-anchor="middle" class="s-name">Launch</text>
+          </g>
+
+          <!-- track labels, rotated like drafting annotations -->
+          <text transform="translate(42 240) rotate(-90)" text-anchor="middle" class="s-track fade" style="animation-delay:1.4s">FRONT TRACK</text>
+          <text transform="translate(42 332) rotate(-90)" text-anchor="middle" class="s-track fade" style="animation-delay:1.45s">BACK TRACK</text>
+
+          <!-- sign-off gate before build -->
+          <line class="gate-line" x1="358" y1="144" x2="358" y2="394"/>
+          <circle cx="358" cy="158" r="3.2" fill="#ff6b3d" opacity="0" class="fade" style="animation-delay:1.35s"/>
+          <circle cx="358" cy="380" r="3.2" fill="#ff6b3d" opacity="0" class="fade" style="animation-delay:1.35s"/>
+          <text x="358" y="416" text-anchor="middle" class="s-gate fade" style="animation-delay:1.4s">sign-off</text>
+
+          <!-- tier gates along the keel -->
+          <g class="tick">
+            <line x1="414" y1="372" x2="414" y2="388"/>
+            <line x1="432" y1="372" x2="432" y2="388"/>
+            <line x1="450" y1="372" x2="450" y2="388"/>
+            <line x1="468" y1="372" x2="468" y2="388"/>
+            <line x1="486" y1="372" x2="486" y2="388"/>
+          </g>
+          <text x="450" y="416" text-anchor="middle" class="s-gate fade" style="animation-delay:1.5s">tier gates</text>
+
+          <!-- launch arrow -->
+          <path d="M 596 108 L 620 82" stroke="#ff6b3d" stroke-width="1.8" fill="none" marker-end="url(#arr)" class="fade" style="animation-delay:1.5s"/>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ WHY ============ -->
+  <section class="section" id="why">
+    <div class="wrap">
+      <h2>Why not just ask the AI to build it?</h2>
+      <div class="contrast">
+        <div class="col-usual">
+          <h3>The usual chat</h3>
+          <p>You describe an idea. The model picks one reading of it and starts building. By the time you see the result, the choices were already made for you — and the conversation has grown too long to remember why.</p>
+        </div>
+        <div class="col-ship">
+          <h3>With Shipwright</h3>
+          <p>The AI widens the idea first and only kills options with evidence. A threat pass turns what is left into a tiered checklist. You test every tier before the next one starts. Each chat loads only the files it needs, so decisions live in the project folder, not in a transcript.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW ============ -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <h2>Five stations from idea to launch</h2>
+      <p class="lead">Every track moves through the same stations. Nothing advances until the artifact behind it exists and the gate is satisfied.</p>
+
+      <div class="stations">
+        <article class="station">
+          <div class="num">01</div>
+          <h3>Intake</h3>
+          <p>Seven questions in <code>CHARTER.md</code>: problem, who, workaround, success metric, constraint, fixed axis, not-build-if. If the honest answer is “don’t build it”, <code>no-go</code> closes the project before any code exists.</p>
+        </article>
+        <article class="station">
+          <div class="num">02</div>
+          <h3>Discovery</h3>
+          <p><strong>BRAIN</strong> is optimistic: ideas are never called impossible. <strong>RESEARCH</strong> brings evidence and may kill an idea, with a recorded reason. Both repeat until a whole cycle changes nothing — only then does the track converge.</p>
+        </article>
+        <article class="station">
+          <div class="num">03</div>
+          <h3>Scrutiny</h3>
+          <p>A pessimistic pass: difficulty, threats, dependencies, priority, time. The output is a five-tier checklist — foundation, must, should, could, risky — with measurable done conditions and test ids.</p>
+        </article>
+        <article class="station">
+          <div class="num">04</div>
+          <h3>Build</h3>
+          <p>Two tracks in parallel. Back builds features test-first, one item at a time. Front settles each UI decision in an isolated preview, then assembles the mockup. Every tier stops for your sign-off.</p>
+        </article>
+        <article class="station">
+          <div class="num">05</div>
+          <h3>Launch</h3>
+          <p><code>finish</code> writes <code>FIRST-VERSION.md</code> and <code>HANDOVER.md</code>: how to run it, rollback, known limits, what was not built. Then <code>demo-log</code>, <code>demo-review</code> and <code>next-version</code> keep the loop honest.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CREW ============ -->
+  <section class="section" id="crew">
+    <div class="wrap">
+      <h2>Three chats and one verifier</h2>
+      <p class="lead">Chats never share a transcript. Everything another chat needs is written to <code>SHARED.md</code> with a <code>why:</code> line and read from disk.</p>
+      <div class="table-scroll">
+        <table class="spec">
+          <thead>
+            <tr><th style="width:22%">Role</th><th style="width:46%">Owns</th><th style="width:32%">Starts when</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="role">Chat A <small>back track</small></div></td>
+              <td>Discovery and planning for features. Keeps <code>CHARTER.md</code> and <code>SHARED.md</code>.</td>
+              <td>Project start.</td>
+            </tr>
+            <tr>
+              <td><div class="role">Chat B <small>front track</small></div></td>
+              <td>Interface only: UI decisions, isolated HTML previews, the full mockup.</td>
+              <td>After A’s first brainstorm, with <code>open-front</code>.</td>
+            </tr>
+            <tr>
+              <td><div class="role">Chat C <small>implementation</small></div></td>
+              <td>Test-first build of the back checklist. Starts with no prior context.</td>
+              <td>After both tracks converge and hand off, with <code>build-ready</code>.</td>
+            </tr>
+            <tr>
+              <td><div class="role">Verify mode V <small>read-only</small></div></td>
+              <td>Independent verification report for each tier. Never executes the recorded command.</td>
+              <td>During <code>IMPL</code>, with <code>brief --role V</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMMANDS ============ -->
+  <section class="section" id="commands">
+    <div class="wrap">
+      <h2>Every command in one pre-written list</h2>
+      <p class="lead">The engine has 33 commands. <code>commands</code> prints a fixed, grouped list with syntax and effect — the AI copies it into chat as is instead of inventing one. It needs no project folder.</p>
+
+      <div class="term" data-tabs>
+        <div class="term-bar">
+          <div class="tabs" role="tablist" aria-label="Terminal examples">
+            <button class="tab" role="tab" id="tab-commands" aria-controls="pane-commands" aria-selected="true">commands</button>
+            <button class="tab" role="tab" id="tab-status" aria-controls="pane-status" aria-selected="false" tabindex="-1">status</button>
+          </div>
+          <button class="copy" type="button" data-copy-tabs>Copy</button>
+        </div>
+        <pre id="pane-commands" role="tabpanel" aria-labelledby="tab-commands"><code><span class="p">$</span> <span class="c">python -S scripts/engine.py commands</span>
+
+<span class="t"># Shipwright — all engine commands</span>
+
+<span class="t">## Orientation</span>
+<span class="d">-</span> <span class="c">`init &lt;dir&gt; [--title "..."]`</span> <span class="d">— create the workspace (idempotent)</span>
+<span class="d">-</span> <span class="c">`status &lt;dir&gt; [--track back|front|both]`</span> <span class="d">— phase, cycle, tier and next-step text per track</span>
+<span class="d">-</span> <span class="c">`brief &lt;dir&gt; --role A|B|C|V`</span> <span class="d">— list the files that role must load, with byte cost</span>
+<span class="d">-</span> <span class="c">`commands`</span> <span class="d">— print this pre-established list</span>
+
+<span class="t">## Discovery (BRAIN &lt;-&gt; RESEARCH)</span>
+<span class="d">-</span> <span class="c">`brain-done &lt;dir&gt; --track back|front`</span> <span class="d">— close a BRAIN pass (needs a `- brain pass: cycle N` marker)</span>
+<span class="d">-</span> <span class="c">`research-done &lt;dir&gt; --track back|front`</span> <span class="d">— close a RESEARCH pass and compute the cycle delta</span>
+<span class="d">-</span> <span class="c">`converge &lt;dir&gt; --track back|front [--force --why "..."]`</span> <span class="d">— BRAIN -&gt; SCRUTINY (delta 0, or forced with a recorded reason)</span>
+<span class="d">...</span></code></pre>
+        <pre id="pane-status" role="tabpanel" aria-labelledby="tab-status" hidden><code><span class="p">$</span> <span class="c">python -S scripts/engine.py status bookmark-keeper</span>
+
+<span class="t">=== SHIPWRIGHT: Bookmark keeper ===</span>
+  intake: False | no-go: False
+  back  BRAIN     cycle 1 | delta None | converged False
+  front BRAIN     cycle 1 | delta None | converged False
+
+<span class="t">--- BACK ---</span>
+<span class="o">PHASE BRAIN — OPTIMISTIC DIVERGENCE (cycle 1)</span>
+Goal: widen the idea space WITH the user. Do not build. Do not dismiss.
+1. Read CHARTER.md and back/IDEAS.md. Talk to the user: what they want for sure
+   (sure), would like (like), do not want (dont), are unsure about (unsure),
+   and what they had not thought of (unthought).
+<span class="d">...</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GATES ============ -->
+  <section class="section" id="gates">
+    <div class="wrap">
+      <h2>What the engine refuses</h2>
+      <p class="lead">The engine owns state and ids. A gate cannot be talked past: if the artifact is missing, the transition is refused.</p>
+      <div class="table-scroll">
+        <table class="spec">
+          <thead>
+            <tr><th style="width:26%">Gate</th><th>The engine requires</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="gate">intake-done</span></td><td>All seven intake fields filled in <code>CHARTER.md</code>.</td></tr>
+            <tr><td><span class="gate">converge</span></td><td>A zero-delta cycle, or <code>--force --why</code> with a recorded reason.</td></tr>
+            <tr><td><span class="gate">build-ready</span></td><td>Both tracks converged; a decision and a handoff from each; <code>ui</code>, <code>contract</code>, <code>term</code>, <code>killed</code>, <code>gate</code> records; no open records; environment facts; secret scan of <code>SHARED.md</code> and <code>CHARTER.md</code>.</td></tr>
+            <tr><td><span class="gate">item-done</span></td><td>A passing <code>LOG.md</code> block with test command, output file and digest, plus a research note; dependencies finished.</td></tr>
+            <tr><td><span class="gate">tier-approve</span></td><td>Adversarial and verify reports present, the user’s name, and a decision: accept, conditional or reject.</td></tr>
+            <tr><td><span class="gate">finish</span></td><td>Both tracks <code>DONE</code> → <code>FIRST-VERSION.md</code> and <code>HANDOVER.md</code>.</td></tr>
+            <tr><td><span class="gate">check</span></td><td>State and artifacts consistent → <code>VERIFICATION.md</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">The engine checks evidence integrity — files exist, digests match. It never runs your test commands and makes no network calls.</p>
+    </div>
+  </section>
+
+  <!-- ============ INSTALL ============ -->
+  <section class="section" id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="lead">One folder copy. Python 3.8 or newer, nothing to pip install. Then open a chat and describe the project you want to build.</p>
+
+      <div class="install-grid">
+        <div class="term" data-tabs>
+          <div class="term-bar">
+            <div class="tabs" role="tablist" aria-label="Install options">
+              <button class="tab" role="tab" id="tab-wb" aria-controls="pane-wb" aria-selected="true">WorkBuddy</button>
+              <button class="tab" role="tab" id="tab-oc" aria-controls="pane-oc" aria-selected="false" tabindex="-1">OpenCode</button>
+              <button class="tab" role="tab" id="tab-ps" aria-controls="pane-ps" aria-selected="false" tabindex="-1">Windows PowerShell</button>
+            </div>
+            <button class="copy" type="button" data-copy-tabs>Copy</button>
+          </div>
+          <pre id="pane-wb" role="tabpanel" aria-labelledby="tab-wb"><code>git clone https://github.com/adavidescu77-del/shipwright.git
+cp -r shipwright ~/.workbuddy-ai/skills/shipwright</code></pre>
+          <pre id="pane-oc" role="tabpanel" aria-labelledby="tab-oc" hidden><code>git clone https://github.com/adavidescu77-del/shipwright.git
+cp -r shipwright ~/.config/opencode/skills/shipwright</code></pre>
+          <pre id="pane-ps" role="tabpanel" aria-labelledby="tab-ps" hidden><code>git clone https://github.com/adavidescu77-del/shipwright.git
+Copy-Item -Recurse shipwright "$env:USERPROFILE\.workbuddy-ai\skills\shipwright"</code></pre>
+          <p class="install-note" data-tab-note>User-level install. For a single project, copy into <code>&lt;project&gt;/.workbuddy-ai/skills/shipwright</code> instead.</p>
+        </div>
+      </div>
+
+      <div class="install-more">
+        <h3>Or drive the engine yourself</h3>
+        <p>From the skill folder, with Python 3.8+:</p>
+        <div class="codeblock">
+          <div class="term-bar">
+            <span class="tab" aria-hidden="true" style="padding-left:10px">terminal</span>
+            <button class="copy" type="button" data-copy="#drive-code">Copy</button>
+          </div>
+          <pre id="drive-code"><code>python -S scripts/engine.py init my-project --title "My project"
+python -S scripts/engine.py status my-project
+python -S scripts/engine.py commands</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LIMITS ============ -->
+  <section class="section" id="limits">
+    <div class="wrap">
+      <h2>What it is not</h2>
+      <div class="limits">
+        <ul>
+          <li>Not an autonomous coder. You answer material decisions and test each tier before it is approved.</li>
+          <li>The engine checks evidence integrity; it does not run your test suite.</li>
+          <li>One project folder, one user. No server, no cloud sync.</li>
+          <li>Research depth depends on your host’s web access.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div><span class="f-brand">Shipwright</span> MIT licensed, © 2026 adavidescu77-del. Engine is Python standard library only.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/adavidescu77-del/shipwright">GitHub</a>
+      <a href="https://github.com/adavidescu77-del/shipwright/blob/main/README.md">README</a>
+      <a href="https://github.com/adavidescu77-del/shipwright/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/adavidescu77-del/shipwright/blob/main/CONTRIBUTING.md">Contributing</a>
+      <a href="https://github.com/adavidescu77-del/shipwright/blob/main/LICENSE">License</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var notes = {
+    "pane-wb": "User-level install. For a single project, copy into <project>/.workbuddy-ai/skills/shipwright instead.",
+    "pane-oc": "OpenCode skills directory. Same folder layout as WorkBuddy.",
+    "pane-ps": "PowerShell equivalent of the WorkBuddy install."
+  };
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); resolve(); }
+      catch (err) { reject(err); }
+      finally { document.body.removeChild(ta); }
+    });
+  }
+
+  function flash(btn, ok) {
+    var label = btn.textContent;
+    btn.textContent = ok ? "Copied" : "Press Ctrl+C";
+    btn.classList.toggle("copied", !!ok);
+    window.setTimeout(function () {
+      btn.textContent = label;
+      btn.classList.remove("copied");
+    }, 1600);
+  }
+
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var el = document.querySelector(btn.getAttribute("data-copy"));
+      if (!el) return;
+      var text = el.textContent.replace(/\s+$/, "");
+      copyText(text).then(function () { flash(btn, true); }, function () { flash(btn, false); });
+    });
+  });
+
+  document.querySelectorAll("[data-tabs]").forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+    var copyBtn = root.querySelector("[data-copy-tabs]");
+    var note = root.querySelector("[data-tab-note]");
+
+    function select(index, focus) {
+      tabs.forEach(function (t, i) {
+        var on = i === index;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        if (panels[i]) panels[i].hidden = !on;
+      });
+      if (copyBtn && panels[index]) copyBtn.setAttribute("data-copy", "#" + panels[index].id + " code");
+      if (note && panels[index] && notes[panels[index].id]) note.innerHTML = notes[panels[index].id];
+      if (focus) tabs[index].focus();
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { select(i); });
+      tab.addEventListener("keydown", function (e) {
+        var next = null;
+        if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+        if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === "Home") next = 0;
+        if (e.key === "End") next = tabs.length - 1;
+        if (next !== null) { e.preventDefault(); select(next, true); }
+      });
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var active = tabs.find(function (t) { return t.getAttribute("aria-selected") === "true"; });
+        var panel = active ? document.getElementById(active.getAttribute("aria-controls")) : null;
+        if (!panel) return;
+        copyText(panel.textContent.replace(/\s+$/, "")).then(function () { flash(copyBtn, true); }, function () { flash(copyBtn, false); });
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>

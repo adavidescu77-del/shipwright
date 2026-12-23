@@ -6,6 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg)
 
+Landing page: **https://adavidescu77-del.github.io/shipwright/**
+
 Shipwright is an agent skill for WorkBuddy, OpenCode and other hosts that load
 `SKILL.md` skills. It turns one long chat into a small studio: bounded chats for
 discovery, design, build and verification that share a **project folder on disk**
