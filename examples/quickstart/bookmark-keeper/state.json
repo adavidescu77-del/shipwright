@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "Bookmark keeper",
+  "created": "2026-12-23 10:07",
+  "updated": "2026-12-23 10:07",
+  "tracks": {
+    "back": {
+      "phase": "RESEARCH",
+      "cycle": 1,
+      "cycles_completed": 0,
+      "brain_seen": [
+        1
+      ],
+      "research_seen": [],
+      "last_delta": null,
+      "converged": false,
+      "tier": "T1",
+      "items": {},
+      "tier_approved": {}
+    },
+    "front": {
+      "phase": "BRAIN",
+      "cycle": 1,
+      "cycles_completed": 0,
+      "brain_seen": [],
+      "research_seen": [],
+      "last_delta": null,
+      "converged": false,
+      "tier": "T1",
+      "items": {},
+      "tier_approved": {}
+    }
+  },
+  "events": [
+    "- 2026-12-23 10:07 | system | init 'Bookmark keeper'",
+    "- 2026-12-23 10:07 | system | intake confirmed; BRAIN may start",
+    "- 2026-12-23 10:07 | back | brain pass cycle 1 done -> research"
+  ],
+  "front_opened": false,
+  "build_ready": false,
+  "intake_done": true
+}
